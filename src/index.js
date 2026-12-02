@@ -489,6 +489,14 @@ footer {
     font-size: 12px;
     padding: 24px;
 }
+.disclaimer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 10px auto 0;
+    max-width: 580px;
+}
 @media (max-width: 520px) {
     header { padding: 0 16px; }
     main { margin: 28px auto; }
@@ -498,8 +506,8 @@ footer {
 </head>
 <body>
 <header>
-<svg class="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-<path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1.76 2.18 3.14 1.54.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.95 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.43 3.04-1.14 3.04-1.14.61 1.53.23 2.67.12 2.95.72.78 1.15 1.77 1.15 2.99 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9z"/>
+<svg class="logo" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
 </svg>
 <span class="header-title">GitHub Stats</span>
 <span class="header-label">Setup</span>
@@ -561,7 +569,11 @@ footer {
 </main>
 
 <footer>
-GitHub Stats · Powered by GitHub REST API
+<div>GitHub Stats · Powered by GitHub REST API</div>
+<p class="disclaimer">
+Not affiliated with, sponsored by, or endorsed by GitHub, Inc.
+GitHub is a trademark of GitHub, Inc.
+</p>
 </footer>
 
 <script>
@@ -692,15 +704,6 @@ async function getRepo(username, repo, token) {
     );
 }
 
-/*
- * Counts all commits in a repository.
- *
- * GitHub's Link header puts rel="last" AFTER the closing angle bracket:
- * <https://api.github.com/...page=123>; rel="last"
- *
- * The previous regex expected rel="last" before that bracket, so it
- * frequently failed and returned only the first page's count.
- */
 async function getCommitCount(username, repo, token) {
     const query = new URLSearchParams({
         per_page: "1"
@@ -730,7 +733,6 @@ async function getCommitCount(username, repo, token) {
     }
 
     const link = response.headers.get("Link") || "";
-
     const lastLink = link.match(/<([^>]+)>;\s*rel="last"/);
 
     if (lastLink) {
