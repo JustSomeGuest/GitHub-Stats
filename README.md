@@ -8,25 +8,25 @@ Powered by Cloudflare Workers and the GitHub REST API.
 
 ### Account Statistics
 
-![Total Commits](https://github-stats.justsomeguest-560.workers.dev/account/total-commits?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
+![Total Commits](https://github-stats.justsomeguest-560.workers.dev/account/total-commits?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
 
-![Total Stars](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
+![Total Files](https://github-stats.justsomeguest-560.workers.dev/account/total-files?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
 
-![Total Forks](https://github-stats.justsomeguest-560.workers.dev/account/total-forks?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
+![Total Stars](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
 
-![Total Files](https://github-stats.justsomeguest-560.workers.dev/account/total-files?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
+![Total Forks](https://github-stats.justsomeguest-560.workers.dev/account/total-forks?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
 
-![Total Repositories](https://github-stats.justsomeguest-560.workers.dev/account/total-repos?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
+![Total Repositories](https://github-stats.justsomeguest-560.workers.dev/account/total-repos?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
 
 ### Repository Statistics
 
-![Commits](https://github-stats.justsomeguest-560.workers.dev/repo/commits?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
+![Commits](https://github-stats.justsomeguest-560.workers.dev/repo/commits?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
 
-![Stars](https://github-stats.justsomeguest-560.workers.dev/repo/stars?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
+![Files](https://github-stats.justsomeguest-560.workers.dev/repo/files?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
 
-![Forks](https://github-stats.justsomeguest-560.workers.dev/repo/forks?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
+![Stars](https://github-stats.justsomeguest-560.workers.dev/repo/stars?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
 
-![Files](https://github-stats.justsomeguest-560.workers.dev/repo/files?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
+![Forks](https://github-stats.justsomeguest-560.workers.dev/repo/forks?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
 
 ## Features
 
@@ -52,28 +52,24 @@ Powered by Cloudflare Workers and the GitHub REST API.
 
 | Endpoint | Description |
 |---|---|
-| `/account/total-commits` | Total commits |
-| `/account/total-stars` | Total stars |
-| `/account/total-forks` | Total forks |
-| `/account/total-files` | Total files |
-| `/account/total-repos` | Total repositories |
+| `/account/total-commits?id=ID` | Total commits |
+| `/account/total-files?id=ID` | Total files |
+| `/account/total-stars?id=ID` | Total stars |
+| `/account/total-forks?id=ID` | Total forks |
+| `/account/total-repos?id=ID` | Total repositories |
 
 ### Repository Endpoints
 
 | Endpoint | Description |
 |---|---|
-| `/repo/commits` | Repository commits |
-| `/repo/stars` | Repository stars |
-| `/repo/forks` | Repository forks |
-| `/repo/files` | Repository files |
-
-Repository endpoints require a `repo` parameter.
+| `/repo/commits?id=ID&repo=REPO` | Repository commits |
+| `/repo/files?id=ID&repo=REPO` | Repository files |
+| `/repo/stars?id=ID&repo=REPO` | Repository stars |
+| `/repo/forks?id=ID&repo=REPO` | Repository forks |
 
 ### Custom SVG
 
 The `/custom` endpoint lets you change the displayed label and text.
-
-Example:
 
     /custom?label=LABEL&text=TEXT
 
@@ -85,7 +81,7 @@ This changes the card's content, not its visual styling.
 
 Add an SVG to your GitHub profile README:
 
-    ![GitHub Stats](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?setup=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
+    ![GitHub Stats](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?id=YOUR_ID)
 
 Display multiple cards side by side:
 
