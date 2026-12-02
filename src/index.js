@@ -32,6 +32,7 @@ function formatNumber(value) {
     }
 
     const numeric = Number(value);
+
     if (String(value ?? "").trim() !== "" && Number.isFinite(numeric)) {
         return numeric.toLocaleString("en-US");
     }
@@ -136,13 +137,21 @@ async function customResponse(url) {
 
 function bytesToBase64(bytes) {
     let binary = "";
-    for (const byte of bytes) binary += String.fromCharCode(byte);
+
+    for (const byte of bytes) {
+        binary += String.fromCharCode(byte);
+    }
+
     return btoa(binary);
 }
 
 function base64ToBytes(value) {
     const binary = atob(value);
-    return Uint8Array.from(binary, character => character.charCodeAt(0));
+
+    return Uint8Array.from(
+        binary,
+        character => character.charCodeAt(0)
+    );
 }
 
 async function getEncryptionKey(env) {
@@ -151,18 +160,30 @@ async function getEncryptionKey(env) {
     }
 
     const raw = base64ToBytes(env.TOKEN_ENCRYPTION_KEY);
+
     if (raw.length !== 32) {
         throw new Error("TOKEN_ENCRYPTION_KEY must be a base64-encoded 32-byte key.");
     }
 
-    return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+    return crypto.subtle.importKey(
+        "raw",
+        raw,
+        "AES-GCM",
+        false,
+        ["encrypt", "decrypt"]
+    );
 }
 
 async function encryptCredentials(credentials, env) {
     const key = await getEncryptionKey(env);
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const plaintext = new TextEncoder().encode(JSON.stringify(credentials));
-    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+
+    const ciphertext = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        plaintext
+    );
 
     return JSON.stringify({
         version: 1,
@@ -173,13 +194,18 @@ async function encryptCredentials(credentials, env) {
 
 async function decryptCredentials(record, env) {
     const parsed = JSON.parse(record);
+
     if (parsed.version !== 1 || !parsed.iv || !parsed.data) {
         throw new Error("Stored token record is invalid.");
     }
 
     const key = await getEncryptionKey(env);
+
     const plaintext = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: base64ToBytes(parsed.iv) },
+        {
+            name: "AES-GCM",
+            iv: base64ToBytes(parsed.iv)
+        },
         key,
         base64ToBytes(parsed.data)
     );
@@ -197,6 +223,7 @@ async function registerToken(request, env) {
     }
 
     let body;
+
     try {
         body = await request.json();
     } catch {
@@ -214,21 +241,39 @@ async function registerToken(request, env) {
         return json({ error: "Enter a valid GitHub token." }, 400);
     }
 
-    const check = await fetch(`${API}/users/${encodeURIComponent(username)}/repos?type=owner&per_page=1`, {
-        headers: { ...BASE_HEADERS, Authorization: `Bearer ${token}` }
-    });
+    const check = await fetch(
+        `${API}/users/${encodeURIComponent(username)}/repos?type=owner&per_page=1`,
+        {
+            headers: {
+                ...BASE_HEADERS,
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
 
     if (check.status === 401) {
-        return json({ error: "GitHub rejected that token. Check it and try again." }, 400);
+        return json({
+            error: "GitHub rejected that token. Check it and try again."
+        }, 400);
     }
 
     if (!check.ok) {
-        return json({ error: `GitHub token validation failed (${check.status}).` }, 400);
+        return json({
+            error: `GitHub token validation failed (${check.status}).`
+        }, 400);
     }
 
     const idBytes = crypto.getRandomValues(new Uint8Array(24));
-    const id = bytesToBase64(idBytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-    const encrypted = await encryptCredentials({ username, token }, env);
+
+    const id = bytesToBase64(idBytes)
+        .replace(/\+/g, "-")
+        .replace(/\//g, "_")
+        .replace(/=+$/g, "");
+
+    const encrypted = await encryptCredentials(
+        { username, token },
+        env
+    );
 
     await env.TOKENS.put(id, encrypted);
 
@@ -251,87 +296,326 @@ function setupPage() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GitHub Stats Setup</title>
+<meta name="color-scheme" content="dark">
+<title>GitHub Stats · Setup</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#0b1220;color:#e6edf7;font:14px Segoe UI,Arial,sans-serif;display:grid;place-items:center;padding:24px}
-main{width:min(100%,480px);border:1px solid #26364d;background:#101827;padding:24px}
-h1{font-size:20px;margin:0 0 8px}
-p{color:#8998b5;line-height:1.5;margin:0 0 20px}
-h2{font-size:15px;margin:0 0 14px;color:#e6edf7}
-.tutorial{border:1px solid #26364d;background:#0b1220;padding:16px;margin:20px 0}
-.steps{list-style:none;padding:0;margin:0;counter-reset:step}
-.steps li{position:relative;padding:0 0 14px 34px;color:#c4d0e3;line-height:1.5;counter-increment:step}
-.steps li:last-child{padding-bottom:0}
-.steps li:before{content:counter(step);position:absolute;left:0;top:0;width:22px;height:22px;display:grid;place-items:center;background:#1b2b43;border:1px solid #34445e;color:#80aaff;font-size:12px;font-weight:700}
-.steps strong{color:#e6edf7}
-.steps a{color:#80aaff}
-.steps code{font-family:Consolas,monospace;color:#80aaff;background:#17243a;padding:2px 4px}
-.note{border-left:2px solid #5794ff;padding:9px 11px;margin-top:16px;background:#111f33;color:#a5b4cc;font-size:12px;line-height:1.5}
-label{display:block;margin:14px 0 6px;color:#c4d0e3}
-input{width:100%;padding:11px;background:#0b1220;border:1px solid #34445e;color:#e6edf7;font:inherit;outline:none}
-input:focus{border-color:#5794ff}
-button{margin-top:18px;width:100%;padding:11px;border:0;background:#5794ff;color:#07111f;font-weight:700;font-size:14px;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-small{display:block;color:#8998b5;line-height:1.5;margin-top:14px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1220;border:1px solid #26364d;padding:12px;color:#c4d0e3;display:none;margin-top:16px}
-#status{margin-top:14px;color:#c4d0e3;overflow-wrap:anywhere}
-a{color:#80aaff}
+:root {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #9198a1;
+    --blue: #2f81f7;
+    --green: #238636;
+    --green-hover: #2ea043;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+header {
+    height: 64px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 14px;
+}
+.logo {
+    width: 32px;
+    height: 32px;
+    color: var(--text);
+    flex-shrink: 0;
+}
+.header-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+.header-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: auto;
+}
+main {
+    width: min(100% - 32px, 680px);
+    margin: 48px auto;
+}
+.page-heading { margin-bottom: 24px; }
+h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin: 0 0 8px;
+}
+.subtitle {
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+.panel {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+.panel-heading {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+}
+.panel-body { padding: 16px; }
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: steps;
+}
+.steps li {
+    position: relative;
+    padding: 0 0 18px 40px;
+    color: var(--muted);
+    line-height: 1.55;
+    counter-increment: steps;
+}
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+.steps strong { color: var(--text); }
+.note {
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid #1f6feb66;
+    border-radius: 6px;
+    background: #1f6feb1a;
+    color: #a5c8ff;
+    font-size: 12px;
+    line-height: 1.6;
+}
+label {
+    display: block;
+    margin: 16px 0 8px;
+    font-weight: 600;
+}
+input {
+    display: block;
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    box-shadow: inset 0 1px 0 #010409;
+    outline: none;
+}
+input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px #2f81f766;
+}
+button {
+    width: 100%;
+    min-height: 38px;
+    margin-top: 20px;
+    padding: 8px 16px;
+    border: 1px solid #ffffff1a;
+    border-radius: 6px;
+    background: var(--green);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 1px 0 #010409;
+}
+button:hover { background: var(--green-hover); }
+button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+.security {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 16px 0 0;
+}
+#status {
+    margin-top: 16px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+#status.error { color: #f85149; }
+#status.success { color: #3fb950; }
+pre {
+    display: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    color: var(--text);
+    margin-top: 16px;
+    font: 12px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 24px;
+}
+@media (max-width: 520px) {
+    header { padding: 0 16px; }
+    main { margin: 28px auto; }
+    h1 { font-size: 21px; }
+}
 </style>
 </head>
 <body>
-<main>
-<h1>GitHub Stats Setup</h1>
-<p>Create a fine-grained GitHub token with read-only access to public repositories. Your token is encrypted before it is stored and is never put in your image URLs.</p>
+<header>
+<svg class="logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+<path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1.76 2.18 3.14 1.54.1-.72.39-1.21.7-1.49-2.47-.28-5.07-1.24-5.07-5.5 0-1.22.44-2.21 1.16-2.99-.12-.28-.5-1.42.11-2.95 0 0 .95-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.1-1.43 3.04-1.14 3.04-1.14.61 1.53.23 2.67.12 2.95.72.78 1.15 1.77 1.15 2.99 0 4.27-2.6 5.21-5.08 5.49.4.35.75 1.02.75 2.06v3.06c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9z"/>
+</svg>
+<span class="header-title">GitHub Stats</span>
+<span class="header-label">Setup</span>
+</header>
 
-<section class="tutorial">
-<h2>How to create your GitHub token</h2>
+<main>
+<div class="page-heading">
+<h1>Create your stats setup</h1>
+<p class="subtitle">Connect your GitHub account to generate SVG statistics for your profile and repositories.</p>
+</div>
+
+<section class="panel">
+<div class="panel-heading">Before you begin</div>
+<div class="panel-body">
 <ol class="steps">
-<li>Open <a href="https://github.com/settings" target="_blank" rel="noopener noreferrer">GitHub Settings</a>.</li>
-<li>Scroll down and open <strong>Developer settings</strong>.</li>
-<li>Go to <strong>Personal access tokens</strong>, then <strong>Fine-grained tokens</strong>.</li>
-<li>Click <strong>Generate new token</strong>.</li>
-<li>Set the token name to whatever you want.</li>
-<li>Set <strong>Expiration</strong> to <strong>No expiration</strong>.</li>
-<li>Under <strong>Repository access</strong>, select <strong>Public repositories</strong> (<strong>Read-only access to public repositories</strong>).</li>
-<li>Click <strong>Generate token</strong>, copy the token, and save it somewhere secure.</li>
-<li>Paste the token into the field below and submit the form.</li>
+<li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub fine-grained tokens</a>.</li>
+<li>Enter a name for your token.</li>
+<li>Choose an expiration date that works for you.</li>
+<li>Under <strong>Repository access</strong>, select <strong>Public repositories</strong>.</li>
+<li>Under <strong>Permissions</strong>, grant only the read access needed for public repository metadata and contents.</li>
+<li>Generate the token and copy it. GitHub only shows it once.</li>
+<li>Enter your GitHub username and token below.</li>
 </ol>
-<div class="note">Only select public repository read-only access. Do not grant access to private repositories or additional permissions. If GitHub does not offer No expiration, choose an expiration allowed by your account or organization.</div>
+<div class="note">Your token is encrypted with AES-GCM before being stored. It is not included in your SVG URLs. Only grant access to public repositories.</div>
+</div>
 </section>
 
+<section class="panel">
+<div class="panel-heading">GitHub account</div>
+<div class="panel-body">
 <form id="form">
-<label for="username">GitHub username</label>
-<input id="username" name="username" autocomplete="username" required maxlength="39" pattern="[A-Za-z0-9-]+">
+<label for="username">Username</label>
+<input
+    id="username"
+    name="username"
+    type="text"
+    placeholder="octocat"
+    autocomplete="username"
+    required
+    maxlength="39"
+    pattern="[A-Za-z0-9-]+"
+>
 <label for="token">Fine-grained personal access token</label>
-<input id="token" name="token" type="password" autocomplete="off" required>
-<button id="submit" type="submit">Save token</button>
+<input
+    id="token"
+    name="token"
+    type="password"
+    placeholder="github_pat_..."
+    autocomplete="off"
+    required
+>
+<button id="submit" type="submit">Create setup</button>
 </form>
-
-<small>Your token is encrypted with AES-GCM before being stored and does not expire automatically. Anyone who can see your public README can reuse its generated ID to request your public stats, but cannot recover your token.</small>
-<div id="status" role="status"></div>
+<p class="security">Your token is encrypted before storage and is never displayed again. Your setup ID allows requests for your public statistics, so treat it as a shareable identifier.</p>
+<div id="status" role="status" aria-live="polite"></div>
 <pre id="result"></pre>
+</div>
+</section>
 </main>
+
+<footer>
+GitHub Stats · Powered by GitHub REST API
+</footer>
+
 <script>
-const form=document.getElementById('form');
-const button=document.getElementById('submit');
-const status=document.getElementById('status');
-const result=document.getElementById('result');
-form.addEventListener('submit',async event=>{
- event.preventDefault();button.disabled=true;status.textContent='Validating and saving token…';result.style.display='none';
- const username=document.getElementById('username').value.trim();
- const token=document.getElementById('token').value.trim();
- try{
-  const response=await fetch('/setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,token})});
-  const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Setup failed.');
-  document.getElementById('token').value='';
-  status.textContent='Token saved. Add these image URLs to your README:';
-  const base=location.origin;
-  result.textContent=Object.entries(data.endpoints).map(([name,path])=>name+': '+base+path).join('\\n');
-  result.style.display='block';
- }catch(error){status.textContent=error.message;}
- finally{button.disabled=false;}
+const form = document.getElementById("form");
+const button = document.getElementById("submit");
+const status = document.getElementById("status");
+const result = document.getElementById("result");
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    button.disabled = true;
+    button.textContent = "Creating setup...";
+    status.className = "";
+    status.textContent = "Validating your GitHub token...";
+    result.style.display = "none";
+
+    const username = document.getElementById("username").value.trim();
+    const token = document.getElementById("token").value.trim();
+
+    try {
+        const response = await fetch("/setup", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ username, token })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Setup failed.");
+        }
+
+        document.getElementById("token").value = "";
+
+        status.className = "success";
+        status.textContent = "Setup created successfully! Your SVG endpoints are ready.";
+
+        const base = location.origin;
+
+        result.textContent = Object.entries(data.endpoints)
+            .map(([name, path]) => name + ": " + base + path)
+            .join("\\n");
+
+        result.style.display = "block";
+    } catch (error) {
+        status.className = "error";
+        status.textContent = error.message || "Something went wrong.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create setup";
+    }
 });
 </script>
 </body>
@@ -353,15 +637,25 @@ async function getCredentials(id, env) {
         throw new Error("A valid setup ID is required. Open /setup first.");
     }
 
-    if (!env.TOKENS) throw new Error("TOKENS KV namespace is not configured.");
+    if (!env.TOKENS) {
+        throw new Error("TOKENS KV namespace is not configured.");
+    }
+
     const record = await env.TOKENS.get(id);
-    if (!record) throw new Error("Setup ID not found. Open /setup again.");
+
+    if (!record) {
+        throw new Error("Setup ID not found. Open /setup again.");
+    }
+
     return decryptCredentials(record, env);
 }
 
 async function github(path, token) {
     const response = await fetch(`${API}${path}`, {
-        headers: { ...BASE_HEADERS, Authorization: `Bearer ${token}` }
+        headers: {
+            ...BASE_HEADERS,
+            Authorization: `Bearer ${token}`
+        }
     });
 
     if (!response.ok) {
@@ -370,58 +664,126 @@ async function github(path, token) {
         const body = await response.text();
 
         if (response.status === 403 || response.status === 429) {
-            throw new Error(`GitHub rate limit or permission error. Remaining: ${remaining ?? "unknown"}. Reset: ${reset ?? "unknown"}.`);
+            throw new Error(
+                `GitHub rate limit or permission error. Remaining: ${remaining ?? "unknown"}. Reset: ${reset ?? "unknown"}.`
+            );
         }
-        if (response.status === 401) throw new Error("GitHub rejected the saved token. Create a new token at /setup.");
-        if (response.status === 404) throw new Error("GitHub resource not found.");
-        throw new Error(`GitHub API returned ${response.status}: ${body.slice(0, 200)}`);
+
+        if (response.status === 401) {
+            throw new Error("GitHub rejected the saved token. Create a new token at /setup.");
+        }
+
+        if (response.status === 404) {
+            throw new Error("GitHub resource not found.");
+        }
+
+        throw new Error(
+            `GitHub API returned ${response.status}: ${body.slice(0, 200)}`
+        );
     }
 
     return response.json();
 }
 
 async function getRepo(username, repo, token) {
-    return github(`/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}`, token);
+    return github(
+        `/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}`,
+        token
+    );
 }
 
-async function getCommitCount(username, repo, token, author = null) {
-    const query = new URLSearchParams({ per_page: "1" });
-    if (author) query.set("author", author);
-
-    const response = await fetch(`${API}/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}/commits?${query}`, {
-        headers: { ...BASE_HEADERS, Authorization: `Bearer ${token}` }
+/*
+ * Counts all commits in a repository.
+ *
+ * GitHub's Link header puts rel="last" AFTER the closing angle bracket:
+ * <https://api.github.com/...page=123>; rel="last"
+ *
+ * The previous regex expected rel="last" before that bracket, so it
+ * frequently failed and returned only the first page's count.
+ */
+async function getCommitCount(username, repo, token) {
+    const query = new URLSearchParams({
+        per_page: "1"
     });
 
-    if (response.status === 409) return 0;
+    const response = await fetch(
+        `${API}/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}/commits?${query}`,
+        {
+            headers: {
+                ...BASE_HEADERS,
+                Authorization: `Bearer ${token}`
+            }
+        }
+    );
+
+    if (response.status === 409) {
+        return 0;
+    }
+
     if (!response.ok) {
         const remaining = response.headers.get("X-RateLimit-Remaining");
         const reset = response.headers.get("X-RateLimit-Reset");
-        throw new Error(`GitHub commits API returned ${response.status}. Remaining: ${remaining ?? "unknown"}. Reset: ${reset ?? "unknown"}.`);
+
+        throw new Error(
+            `GitHub commits API returned ${response.status}. Remaining: ${remaining ?? "unknown"}. Reset: ${reset ?? "unknown"}.`
+        );
     }
 
     const link = response.headers.get("Link") || "";
-    const lastPage = link.match(/[?&]page=(\d+)[^>]*rel="last"/);
-    if (lastPage) return Number(lastPage[1]);
+
+    const lastLink = link.match(/<([^>]+)>;\s*rel="last"/);
+
+    if (lastLink) {
+        const lastUrl = new URL(lastLink[1]);
+        const lastPage = Number(lastUrl.searchParams.get("page"));
+
+        if (Number.isSafeInteger(lastPage) && lastPage >= 1) {
+            return lastPage;
+        }
+    }
 
     const data = await response.json();
+
     return Array.isArray(data) ? data.length : 0;
 }
 
 async function getFileCount(username, repo, branch, token) {
-    const tree = await github(`/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`, token);
-    if (!Array.isArray(tree.tree)) throw new Error("Could not read repository file tree.");
-    if (tree.truncated) throw new Error("GitHub truncated this repository's file tree.");
+    const tree = await github(
+        `/repos/${encodeURIComponent(username)}/${encodeURIComponent(repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
+        token
+    );
+
+    if (!Array.isArray(tree.tree)) {
+        throw new Error("Could not read repository file tree.");
+    }
+
+    if (tree.truncated) {
+        throw new Error("GitHub truncated this repository's file tree.");
+    }
+
     return tree.tree.filter(item => item.type === "blob").length;
 }
 
 async function getRepositories(username, token) {
     const repos = [];
+
     for (let page = 1; page <= 10; page++) {
-        const data = await github(`/users/${encodeURIComponent(username)}/repos?type=owner&per_page=100&page=${page}`, token);
-        if (!Array.isArray(data)) throw new Error("Unexpected GitHub repositories response.");
+        const data = await github(
+            `/users/${encodeURIComponent(username)}/repos?type=owner&per_page=100&page=${page}`,
+            token
+        );
+
+        if (!Array.isArray(data)) {
+            throw new Error("Unexpected GitHub repositories response.");
+        }
+
         repos.push(...data);
-        if (data.length < 100) return repos;
+
+        if (data.length < 100) {
+            return repos;
+        }
     }
+
     throw new Error("Account has more than 1,000 public repositories.");
 }
 
@@ -432,18 +794,35 @@ async function runLimited(items, limit, callback) {
     async function worker() {
         while (true) {
             const current = index++;
-            if (current >= items.length) return;
+
+            if (current >= items.length) {
+                return;
+            }
+
             results[current] = await callback(items[current]);
         }
     }
 
-    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
+    await Promise.all(
+        Array.from(
+            { length: Math.min(limit, items.length) },
+            () => worker()
+        )
+    );
+
     return results;
 }
 
 async function getTotals(username, token, key) {
     const repos = await getRepositories(username, token);
-    const totals = { repos: repos.length, stars: 0, forks: 0, commits: 0, files: 0 };
+
+    const totals = {
+        repos: repos.length,
+        stars: 0,
+        forks: 0,
+        commits: 0,
+        files: 0
+    };
 
     for (const repo of repos) {
         totals.stars += repo.stargazers_count || 0;
@@ -451,11 +830,36 @@ async function getTotals(username, token, key) {
     }
 
     if (key === "commits") {
-        const counts = await runLimited(repos, 3, repo => getCommitCount(repo.owner.login, repo.name, token, username));
-        totals.commits = counts.reduce((sum, count) => sum + count, 0);
+        const counts = await runLimited(
+            repos,
+            3,
+            repo => getCommitCount(
+                repo.owner.login,
+                repo.name,
+                token
+            )
+        );
+
+        totals.commits = counts.reduce(
+            (sum, count) => sum + count,
+            0
+        );
     } else if (key === "files") {
-        const counts = await runLimited(repos, 3, repo => getFileCount(repo.owner.login, repo.name, repo.default_branch, token));
-        totals.files = counts.reduce((sum, count) => sum + count, 0);
+        const counts = await runLimited(
+            repos,
+            3,
+            repo => getFileCount(
+                repo.owner.login,
+                repo.name,
+                repo.default_branch,
+                token
+            )
+        );
+
+        totals.files = counts.reduce(
+            (sum, count) => sum + count,
+            0
+        );
     }
 
     return totals;
@@ -465,8 +869,13 @@ async function handleRequest(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
-    if (path === "/setup" && request.method === "GET") return setupPage();
-    if (path === "/setup" && request.method === "POST") return registerToken(request, env);
+    if (path === "/setup" && request.method === "GET") {
+        return setupPage();
+    }
+
+    if (path === "/setup" && request.method === "POST") {
+        return registerToken(request, env);
+    }
 
     if (path === "/" || path === "/api") {
         return json({
@@ -501,7 +910,9 @@ async function handleRequest(request, env) {
         const id = url.searchParams.get("id");
 
         if (!repo || !id) {
-            return json({ error: "repo and id are required. Open /setup to create an ID." }, 400);
+            return json({
+                error: "repo and id are required. Open /setup to create an ID."
+            }, 400);
         }
 
         if (!["commits", "files", "stars", "forks"].includes(type)) {
@@ -510,19 +921,47 @@ async function handleRequest(request, env) {
 
         try {
             const credentials = await getCredentials(id, env);
-            const data = await getRepo(credentials.username, repo, credentials.token);
-            const labels = { commits: "Commits", files: "Files", stars: "Stars", forks: "Forks" };
+
+            const data = await getRepo(
+                credentials.username,
+                repo,
+                credentials.token
+            );
+
+            const labels = {
+                commits: "Commits",
+                files: "Files",
+                stars: "Stars",
+                forks: "Forks"
+            };
 
             let value;
 
-            if (type === "stars") value = data.stargazers_count ?? 0;
-            else if (type === "forks") value = data.forks_count ?? 0;
-            else if (type === "files") value = await getFileCount(credentials.username, repo, data.default_branch, credentials.token);
-            else value = await getCommitCount(credentials.username, repo, credentials.token);
+            if (type === "stars") {
+                value = data.stargazers_count ?? 0;
+            } else if (type === "forks") {
+                value = data.forks_count ?? 0;
+            } else if (type === "files") {
+                value = await getFileCount(
+                    credentials.username,
+                    repo,
+                    data.default_branch,
+                    credentials.token
+                );
+            } else {
+                value = await getCommitCount(
+                    credentials.username,
+                    repo,
+                    credentials.token
+                );
+            }
 
             return svgResponse(labels[type], value, type);
         } catch (error) {
-            return json({ error: error.message || "Unable to fetch repository statistics.", endpoint: path }, 503);
+            return json({
+                error: error.message || "Unable to fetch repository statistics.",
+                endpoint: path
+            }, 503);
         }
     }
 
@@ -537,15 +976,27 @@ async function handleRequest(request, env) {
             "total-repos": "repos"
         };
 
-        if (!(type in types)) return json({ error: "Unknown endpoint." }, 404);
+        if (!(type in types)) {
+            return json({ error: "Unknown endpoint." }, 404);
+        }
 
         const id = url.searchParams.get("id");
-        if (!id) return json({ error: "id is required. Open /setup to create one." }, 400);
+
+        if (!id) {
+            return json({
+                error: "id is required. Open /setup to create one."
+            }, 400);
+        }
 
         try {
             const credentials = await getCredentials(id, env);
             const key = types[type];
-            const totals = await getTotals(credentials.username, credentials.token, key);
+
+            const totals = await getTotals(
+                credentials.username,
+                credentials.token,
+                key
+            );
 
             const labels = {
                 commits: "Total commits",
@@ -555,9 +1006,16 @@ async function handleRequest(request, env) {
                 repos: "Repositories"
             };
 
-            return svgResponse(labels[key], totals[key], key);
+            return svgResponse(
+                labels[key],
+                totals[key],
+                key
+            );
         } catch (error) {
-            return json({ error: error.message || "Unable to fetch account statistics.", endpoint: path }, 503);
+            return json({
+                error: error.message || "Unable to fetch account statistics.",
+                endpoint: path
+            }, 503);
         }
     }
 
@@ -566,14 +1024,19 @@ async function handleRequest(request, env) {
 
 export default {
     async fetch(request, env) {
-        if (request.method !== "GET" && !(request.method === "POST" && new URL(request.url).pathname === "/setup")) {
+        if (
+            request.method !== "GET" &&
+            !(request.method === "POST" && new URL(request.url).pathname === "/setup")
+        ) {
             return json({ error: "Method not allowed." }, 405);
         }
 
         try {
             return await handleRequest(request, env);
         } catch (error) {
-            return json({ error: error.message || "Internal error." }, 500);
+            return json({
+                error: error.message || "Internal error."
+            }, 500);
         }
     }
 };
