@@ -526,8 +526,8 @@ footer {
 <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub fine-grained tokens</a>.</li>
 <li>Enter a name for your token.</li>
 <li>Choose an expiration date that works for you.</li>
-<li>Under <strong>Repository access</strong>, select <strong>Public repositories</strong>.</li>
-<li>Under <strong>Permissions</strong>, grant only the read access needed for public repository metadata and contents.</li>
+<li>Under <strong>Repository access</strong>, select <strong>Public repositories</strong> (read-only access to public repositories).</li>
+<li>Under <strong>Permissions</strong> &gt; <strong>Repository permissions</strong>, set <strong>Metadata</strong> and <strong>Contents</strong> to <strong>Read-only</strong>.</li>
 <li>Generate the token and copy it. GitHub only shows it once.</li>
 <li>Enter your GitHub username and token below.</li>
 </ol>
