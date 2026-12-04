@@ -1,0 +1,7 @@
+name = "jsg-github-stats"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-11-20"
+ 
+[[kv_namespaces]]
+binding = "TOKENS"
+id = "657656c6096649be83ddbf606994fe47"
