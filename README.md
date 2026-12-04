@@ -1,4 +1,4 @@
-# GitHub Stats
+# JSG GitHub Stats
 
 A lightweight GitHub statistics API that generates SVG cards for GitHub profiles and repositories.
 
@@ -81,7 +81,7 @@ This changes the card's content, not its visual styling.
 
 Add an SVG to your GitHub profile README:
 
-    ![GitHub Stats](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?id=YOUR_ID)
+    ![JSG GitHub Stats](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?id=YOUR_ID)
 
 Display multiple cards side by side:
 
