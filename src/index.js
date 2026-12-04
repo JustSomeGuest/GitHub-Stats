@@ -290,6 +290,301 @@ async function registerToken(request, env) {
     });
 }
 
+function homePage() {
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>GitHub Stats</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #9198a1;
+    --blue: #2f81f7;
+    --green: #238636;
+    --green-hover: #2ea043;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+a {
+    color: var(--blue);
+    text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+header {
+    height: 64px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 14px;
+}
+.logo {
+    width: 32px;
+    height: 32px;
+    color: var(--text);
+    flex-shrink: 0;
+}
+.header-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+.header-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-left: auto;
+}
+main {
+    width: min(100% - 32px, 680px);
+    margin: 48px auto;
+}
+.page-heading { margin-bottom: 24px; }
+h1 {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin: 0 0 8px;
+}
+.subtitle {
+    color: var(--muted);
+    line-height: 1.6;
+    margin: 0;
+}
+.panel {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+.panel-heading {
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+}
+.panel-body { padding: 16px; }
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: steps;
+}
+.steps li {
+    position: relative;
+    padding: 0 0 18px 40px;
+    color: var(--muted);
+    line-height: 1.55;
+    counter-increment: steps;
+}
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+.steps strong { color: var(--text); }
+.note {
+    margin-top: 18px;
+    padding: 12px;
+    border: 1px solid #1f6feb66;
+    border-radius: 6px;
+    background: #1f6feb1a;
+    color: #a5c8ff;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 20px;
+    padding: 8px 16px;
+    border: 1px solid #ffffff1a;
+    border-radius: 6px;
+    background: var(--green);
+    color: white;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 1px 0 #010409;
+}
+.btn:hover { background: var(--green-hover); }
+.features {
+    display: grid;
+    gap: 12px;
+    margin-top: 24px;
+}
+.feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--panel);
+}
+.feature-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: #58a6ff;
+}
+.feature-content h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    font-weight: 600;
+}
+.feature-content p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 24px;
+}
+.disclaimer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 10px auto 0;
+    max-width: 580px;
+}
+@media (max-width: 520px) {
+    header { padding: 0 16px; }
+    main { margin: 28px auto; }
+    h1 { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<header>
+<svg class="logo" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.08-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/>
+</svg>
+<span class="header-title">GitHub Stats</span>
+<span class="header-label">Home</span>
+</header>
+
+<main>
+<div class="page-heading">
+<h1>Dynamic GitHub SVG Statistics</h1>
+<p class="subtitle">Generate beautiful SVG cards for your GitHub profile and repositories. Powered by Cloudflare Workers and the GitHub REST API.</p>
+</div>
+
+<section class="panel">
+<div class="panel-heading">Get Started</div>
+<div class="panel-body">
+<p style="color: var(--muted); margin-bottom: 16px;">Create a fine-grained personal access token to generate your encrypted setup ID.</p>
+<a href="/setup" class="btn">Create Setup →</a>
+</div>
+</section>
+
+<section class="panel">
+<div class="panel-heading">Features</div>
+<div class="panel-body">
+<div class="features">
+<div class="feature">
+<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+<div class="feature-content">
+<h3>Account Statistics</h3>
+<p>Total commits, files, stars, forks, and repositories across all your public repos.</p>
+</div>
+</div>
+<div class="feature">
+<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7l4-4z"/><path d="M14 3v6h6"/></svg>
+<div class="feature-content">
+<h3>Repository Statistics</h3>
+<p>Commits, files, stars, and forks for individual repositories.</p>
+</div>
+</div>
+<div class="feature">
+<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 11h8M8 15h5"/></svg>
+<div class="feature-content">
+<h3>SVG Cards</h3>
+<p>Ready-to-embed SVG images with custom labels, text, and optional icons.</p>
+</div>
+</div>
+<div class="feature">
+<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+<div class="feature-content">
+<h3>Encrypted Tokens</h3>
+<p>Your GitHub token is encrypted with AES-GCM before storage in Cloudflare KV.</p>
+</div>
+</div>
+<div class="feature">
+<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M12 22V12"/></svg>
+<div class="feature-content">
+<h3>Cloudflare Workers</h3>
+<p>Deployed globally on Cloudflare's edge network for fast, reliable performance.</p>
+</div>
+</div>
+<div class="feature">
+<svg class="feature-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+<div class="feature-content">
+<h3>GitHub REST API</h3>
+<p>Real-time data fetched directly from GitHub's official REST API.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+
+<footer>
+<div>GitHub Stats · Powered by GitHub REST API</div>
+<p class="disclaimer">
+Not affiliated with, sponsored by, or endorsed by GitHub, Inc.
+GitHub is a trademark of GitHub, Inc.
+</p>
+</footer>
+</body>
+</html>`;
+
+    return new Response(html, {
+        headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+            "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer"
+        }
+    });
+}
+
 function setupPage() {
     const html = `<!doctype html>
 <html lang="en">
@@ -879,7 +1174,11 @@ async function handleRequest(request, env) {
         return registerToken(request, env);
     }
 
-    if (path === "/" || path === "/api") {
+    if (path === "/") {
+        return homePage();
+    }
+
+    if (path === "/api") {
         return json({
             name: "GitHub Stats",
             setup: "/setup",
