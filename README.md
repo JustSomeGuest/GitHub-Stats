@@ -109,3 +109,4 @@ SVG responses use a 300-second cache duration. GitHub may cache images for longe
 
 See [LICENSE](LICENSE).
 
+
