@@ -6,7 +6,7 @@ Powered by Cloudflare Workers and the GitHub REST API.
 
 ## Preview
 
-### Account Statistics
+### Account Statistics (Mine)
 
 ![Total Commits](https://github-stats.justsomeguest-560.workers.dev/account/total-commits?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
 
@@ -18,7 +18,7 @@ Powered by Cloudflare Workers and the GitHub REST API.
 
 ![Total Repositories](https://github-stats.justsomeguest-560.workers.dev/account/total-repos?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
 
-### Repository Statistics
+### Repository Statistics (This Repo)
 
 ![Commits](https://github-stats.justsomeguest-560.workers.dev/repo/commits?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
 
