@@ -509,7 +509,7 @@ footer {
 <div class="panel-heading">Get Started</div>
 <div class="panel-body">
 <p style="color: var(--muted); margin-bottom: 16px;">Create a fine-grained personal access token to generate your encrypted setup ID.</p>
-<a href="/setup" class="btn">Create Setup →</a>
+<a href="/setup" class="btn">Setup</a>
 </div>
 </section>
 
@@ -566,6 +566,7 @@ footer {
 
 <footer>
 <div>GitHub Stats · Powered by GitHub REST API</div>
+<div style="margin-top: 8px;">Made by <a href="https://github.com/JustSomeGuest" target="_blank" rel="noopener">JustSomeGuest</a></div>
 <p class="disclaimer">
 Not affiliated with, sponsored by, or endorsed by GitHub, Inc.
 GitHub is a trademark of GitHub, Inc.
