@@ -1,8 +1,6 @@
-name = "github-stats"
-main = "src/index.js"
+name = "jsg-github-stats"
+pages_build_output_dir = "./public"
 compatibility_date = "2026-11-20"
-
-workers_dev = true
 
 [[kv_namespaces]]
 binding = "TOKENS"
