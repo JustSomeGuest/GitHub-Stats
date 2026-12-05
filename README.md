@@ -1,54 +1,48 @@
+
 # JSG GitHub Stats
 
-A lightweight GitHub statistics API that generates SVG cards for GitHub profiles and repositories.
+Beautiful SVG statistics cards for your GitHub profile.
 
-Powered by Cloudflare Workers and the GitHub REST API.
+## Account Stats (Mine)
 
-## Preview
+![Total Commits](https://jsg-github-stats.pages.dev/account/total-commits?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm)
+![Total Files](https://jsg-github-stats.pages.dev/account/total-files?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm)
+![Total Stars](https://jsg-github-stats.pages.dev/account/total-stars?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm)
+![Total Forks](https://jsg-github-stats.pages.dev/account/total-forks?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm)
+![Total Repositories](https://jsg-github-stats.pages.dev/account/total-repos?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm)
 
-### Account Statistics (Mine)
+## Repository Stats (This Repo)
 
-![Total Commits](https://github-stats.justsomeguest-560.workers.dev/account/total-commits?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
-
-![Total Files](https://github-stats.justsomeguest-560.workers.dev/account/total-files?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
-
-![Total Stars](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
-
-![Total Forks](https://github-stats.justsomeguest-560.workers.dev/account/total-forks?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
-
-![Total Repositories](https://github-stats.justsomeguest-560.workers.dev/account/total-repos?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN)
-
-### Repository Statistics (This Repo)
-
-![Commits](https://github-stats.justsomeguest-560.workers.dev/repo/commits?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
-
-![Files](https://github-stats.justsomeguest-560.workers.dev/repo/files?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
-
-![Stars](https://github-stats.justsomeguest-560.workers.dev/repo/stars?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
-
-![Forks](https://github-stats.justsomeguest-560.workers.dev/repo/forks?id=nGwoOKENP7kV2dGBXfhCuU1IlixreWWN&repo=github-stats)
+![Repository Commits](https://jsg-github-stats.pages.dev/repo/commits?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm&repo=GitHub-Stats)
+![Repository Files](https://jsg-github-stats.pages.dev/repo/files?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm&repo=GitHub-Stats)
+![Repository Stars](https://jsg-github-stats.pages.dev/repo/stars?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm&repo=GitHub-Stats)
+![Repository Forks](https://jsg-github-stats.pages.dev/repo/forks?id=NoSf6MQ0EDqdjWLGI6fp_Z9KXYBRYHxm&repo=GitHub-Stats)
 
 ## Features
 
 - Account-wide GitHub statistics
 - Individual repository statistics
-- SVG cards for GitHub profiles
-- Custom labels, text, and optional icons
-- Encrypted GitHub token storage
-- Cloudflare Workers deployment
-- GitHub REST API integration
+- Custom SVG cards
+- Easy integration into GitHub READMEs
+- Lightweight SVG-based embeds
 
-## Getting Started
+## Usage
 
-1. Open the [setup page](https://github-stats.justsomeguest-560.workers.dev/setup).
-2. Create a GitHub Fine-grained Personal Access Token.
-3. Grant it read-only access to public repositories.
-4. Enter your GitHub username and token.
-5. Save your configuration and copy your setup ID.
+Add any stats card to your GitHub README using Markdown:
 
-## API Reference
+```markdown
+![GitHub Stars](https://jsg-github-stats.pages.dev/account/total-stars?id=YOUR_ID)
+```
 
-### Account Endpoints
+Replace `YOUR_ID` with your account identifier.
+
+### Multiple Cards
+
+Embed multiple endpoints wherever you'd like to display your statistics.
+
+## Available Endpoints
+
+### Account
 
 | Endpoint | Description |
 |---|---|
@@ -58,7 +52,7 @@ Powered by Cloudflare Workers and the GitHub REST API.
 | `/account/total-forks?id=ID` | Total forks |
 | `/account/total-repos?id=ID` | Total repositories |
 
-### Repository Endpoints
+### Repository
 
 | Endpoint | Description |
 |---|---|
@@ -67,46 +61,53 @@ Powered by Cloudflare Workers and the GitHub REST API.
 | `/repo/stars?id=ID&repo=REPO` | Repository stars |
 | `/repo/forks?id=ID&repo=REPO` | Repository forks |
 
-### Custom SVG
+## Custom SVG
 
-The `/custom` endpoint lets you change the displayed label and text.
+Create your own card with a custom label and text.
 
-    /custom?label=LABEL&text=TEXT
+```text
+/custom?label=LABEL&text=TEXT
+```
 
-An optional `icon` parameter accepts an HTTPS PNG image URL.
+### Parameters
 
-This changes the card's content, not its visual styling.
+| Parameter | Description |
+|---|---|
+| `label` | Custom card label |
+| `text` | Custom displayed text |
+| `icon` | Optional HTTPS URL to a PNG image |
 
-## Usage
-
-Add an SVG to your GitHub profile README:
-
-    ![JSG GitHub Stats](https://github-stats.justsomeguest-560.workers.dev/account/total-stars?id=YOUR_ID)
-
-Display multiple cards side by side:
-
-    <p align="center">
-      <img src="YOUR_SVG_URL" />
-      <img src="YOUR_SVG_URL" />
-    </p>
-
-## Deployment
-
-The project uses Cloudflare Workers.
-
-Required configuration:
-
-- `TOKENS` - Cloudflare KV namespace for storing encrypted tokens.
-- `TOKEN_ENCRYPTION_KEY` - Base64-encoded 32-byte AES-GCM encryption key.
-
-Configure these in your Cloudflare Worker settings before deployment.
+Custom cards change the displayed content without modifying the card's visual styling.
 
 ## Caching
 
-SVG responses use a 300-second cache duration. GitHub may cache images for longer, so updates might not appear immediately.
+SVG responses have a cache duration of **300 seconds (5 minutes)**.
+
+GitHub may cache embedded images independently, so updates might take longer to appear.
 
 ## License
 
-See [LICENSE](LICENSE).
+### MIT License
 
+Copyright (c) 2026 JustSomeGuest
 
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+- The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+### Disclaimer
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+```
